@@ -4,7 +4,9 @@
     { "source": "/md", "destination": "/md/", "statusCode": 301 },
     { "source": "/drawio", "destination": "/drawio/", "statusCode": 301 },
     { "source": "/mbti", "destination": "/mbti/", "statusCode": 301 },
-    { "source": "/prompt", "destination": "/prompt/", "statusCode": 301 }
+    { "source": "/prompt", "destination": "/prompt/", "statusCode": 301 },
+    { "source": "/mind", "destination": "/mind/", "statusCode": 301 },
+    { "source": "/ps", "destination": "/ps/", "statusCode": 301 }
   ],
   "headers": [
     {
@@ -36,11 +38,25 @@
       "headers": [
         { "key": "Cache-Control", "value": "public, max-age=604800" }
       ]
+    },
+    {
+      "source": "/ps/dist/*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800" }
+      ]
+    },
+    {
+      "source": "/mind/bower_components/*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800" }
+      ]
     }
   ],
   "caches": [
     { "source": "/md/assets/*", "cacheTtl": 31536000 },
     { "source": "/drawio/js/*", "cacheTtl": 604800 },
-    { "source": "/drawio/stencils/*", "cacheTtl": 604800 }
+    { "source": "/drawio/stencils/*", "cacheTtl": 604800 },
+    { "source": "/ps/dist/*", "cacheTtl": 604800 },
+    { "source": "/mind/bower_components/*", "cacheTtl": 604800 }
   ]
 }

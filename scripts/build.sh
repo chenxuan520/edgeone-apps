@@ -7,7 +7,7 @@ WORK_DIR="${WORK_DIR:-/tmp/edgeone-apps-build}"
 
 echo "=== 0. Cleaning ${DIST_DIR} ==="
 rm -rf "${DIST_DIR}"
-mkdir -p "${DIST_DIR}/md" "${DIST_DIR}/drawio" "${DIST_DIR}/mbti" "${DIST_DIR}/prompt" "${WORK_DIR}"
+mkdir -p "${DIST_DIR}/md" "${DIST_DIR}/drawio" "${DIST_DIR}/mbti" "${DIST_DIR}/prompt" "${DIST_DIR}/mind" "${DIST_DIR}/ps" "${WORK_DIR}"
 
 clone_fresh() {
   local name="$1"
@@ -95,8 +95,24 @@ PROMPT_SHA="$(git -C "${PROMPT_DIR}" rev-parse HEAD)"
 )
 cp -r "${PROMPT_DIR}/static/." "${DIST_DIR}/prompt/"
 
-# 6. Write build-meta.json
-echo "=== 6. Writing dist/build-meta.json ==="
+# 6. kitmind (/mind/, from gitee chenxuan520/kitmind, pure static)
+echo "=== 6. Syncing kitmind (/mind/) ==="
+clone_fresh "kitmind" "https://gitee.com/chenxuan520/kitmind.git"
+KITMIND_DIR="${WORK_DIR}/kitmind"
+KITMIND_SHA="$(git -C "${KITMIND_DIR}" rev-parse HEAD)"
+rsync -a --exclude='.git' --exclude='.gitignore' --exclude='AGENTS.md' "${KITMIND_DIR}/" "${DIST_DIR}/mind/"
+
+# 7. miniPaint (/ps/, v4.14.2 prebuilt static runtime)
+echo "=== 7. Syncing miniPaint v4.14.2 (/ps/) ==="
+MINIPAINT_DIR="${WORK_DIR}/miniPaint"
+rm -rf "${MINIPAINT_DIR}"
+git clone --depth 1 --branch v4.14.2 "https://github.com/viliusle/miniPaint.git" "${MINIPAINT_DIR}"
+MINIPAINT_SHA="$(git -C "${MINIPAINT_DIR}" rev-parse HEAD)"
+cp "${MINIPAINT_DIR}/index.html" "${MINIPAINT_DIR}/MIT-LICENSE.txt" "${DIST_DIR}/ps/"
+cp -r "${MINIPAINT_DIR}/dist" "${MINIPAINT_DIR}/images" "${DIST_DIR}/ps/"
+
+# 8. Write build-meta.json
+echo "=== 8. Writing dist/build-meta.json ==="
 PORTAL_SHA="$(git -C "${ROOT_DIR}" rev-parse HEAD 2>/dev/null || echo 'local')"
 BUILT_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
 cat > "${DIST_DIR}/build-meta.json" <<JSON
@@ -107,13 +123,15 @@ cat > "${DIST_DIR}/build-meta.json" <<JSON
     "mdeditor": "${MDEDITOR_SHA}",
     "drawio": "${DRAWIO_SHA}",
     "mbti": "${MBTI_SHA}",
-    "llm_prompt": "${PROMPT_SHA}"
+    "llm_prompt": "${PROMPT_SHA}",
+    "kitmind": "${KITMIND_SHA}",
+    "minipaint": "${MINIPAINT_SHA}"
   }
 }
 JSON
 
-# 7. Verify EdgeOne constraints
-echo "=== 7. Verifying output constraints ==="
+# 9. Verify EdgeOne constraints
+echo "=== 9. Verifying output constraints ==="
 OVERSIZED="$(find "${DIST_DIR}" -type f -size +25M)"
 if [ -n "${OVERSIZED}" ]; then
   echo "Error: found files exceeding EdgeOne 25MB limit:" >&2
@@ -126,11 +144,11 @@ if [ "${FILE_COUNT}" -gt 20000 ]; then
   exit 1
 fi
 echo "Total files: ${FILE_COUNT}"
-du -sh "${DIST_DIR}/md" "${DIST_DIR}/drawio" "${DIST_DIR}/mbti" "${DIST_DIR}/prompt" "${DIST_DIR}"
+du -sh "${DIST_DIR}/md" "${DIST_DIR}/drawio" "${DIST_DIR}/mbti" "${DIST_DIR}/prompt" "${DIST_DIR}/mind" "${DIST_DIR}/ps" "${DIST_DIR}"
 cat "${DIST_DIR}/build-meta.json"
 
 if command -v edgeone >/dev/null 2>&1; then
-  echo "=== 8. Validating edgeone.json ==="
+  echo "=== 10. Validating edgeone.json ==="
   (cd "${ROOT_DIR}" && edgeone validate)
 fi
 

@@ -40,12 +40,14 @@ jobs:
           DRAWIO_REMOTE="$(git ls-remote https://github.com/chenxuan520/drawio.git HEAD | awk '{print $1}')"
           MBTI_REMOTE="$(git ls-remote https://github.com/chenxuan520/mbti.git HEAD | awk '{print $1}')"
           PROMPT_REMOTE="$(git ls-remote https://github.com/chenxuan520/llm_prompt.git HEAD | awk '{print $1}')"
+          KITMIND_REMOTE="$(git ls-remote https://gitee.com/chenxuan520/kitmind.git HEAD | awk '{print $1}')"
 
           echo "Upstream HEAD SHAs:"
           echo "  mdeditor:   ${MD_REMOTE}"
           echo "  drawio:     ${DRAWIO_REMOTE}"
           echo "  mbti:       ${MBTI_REMOTE}"
           echo "  llm_prompt: ${PROMPT_REMOTE}"
+          echo "  kitmind:    ${KITMIND_REMOTE}"
 
           if [ "${EVENT}" != "schedule" ]; then
             if [ "${EVENT}" = "workflow_dispatch" ] && [ "${FORCE}" = "false" ]; then
@@ -66,11 +68,13 @@ jobs:
           DRAWIO_LIVE="$(echo "${LIVE_META}" | jq -r '.repos["drawio"] // ""')"
           MBTI_LIVE="$(echo "${LIVE_META}" | jq -r '.repos["mbti"] // ""')"
           PROMPT_LIVE="$(echo "${LIVE_META}" | jq -r '.repos["llm_prompt"] // ""')"
+          KITMIND_LIVE="$(echo "${LIVE_META}" | jq -r '.repos["kitmind"] // ""')"
 
           if [ "${MD_REMOTE}" = "${MD_LIVE}" ] && \
              [ "${DRAWIO_REMOTE}" = "${DRAWIO_LIVE}" ] && \
              [ "${MBTI_REMOTE}" = "${MBTI_LIVE}" ] && \
-             [ "${PROMPT_REMOTE}" = "${PROMPT_LIVE}" ]; then
+             [ "${PROMPT_REMOTE}" = "${PROMPT_LIVE}" ] && \
+             [ "${KITMIND_REMOTE}" = "${KITMIND_LIVE}" ]; then
             echo "All upstream apps are already up to date. Skipping build & deploy."
             echo "should_deploy=false" >> "$GITHUB_OUTPUT"
           else

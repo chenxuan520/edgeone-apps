@@ -13,6 +13,8 @@
 | `/drawio/` | Draw.io（WebDAV 定制版） | [chenxuan520/drawio](https://github.com/chenxuan520/drawio) |
 | `/mbti/` | MBTI 性格测评 | [chenxuan520/mbti](https://github.com/chenxuan520/mbti) |
 | `/prompt/` | LLM Prompt 卡片库 | [chenxuan520/llm_prompt](https://github.com/chenxuan520/llm_prompt) |
+| `/mind/` | KitMind 思维导图（WebDAV + 暗黑模式） | [gitee: chenxuan520/kitmind](https://gitee.com/chenxuan520/kitmind) |
+| `/ps/` | miniPaint 在线 PS（v4.14.2） | [viliusle/miniPaint](https://github.com/viliusle/miniPaint/tree/v4.14.2) |
 
 ### 2. 中文 + LaTeX 版 Excalidraw 独立站（EdgeOne 项目 `excalidraw`）：<https://draw.androidftp.top/>
 
