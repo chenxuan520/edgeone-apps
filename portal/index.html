@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <title>在线效率工具大厅 · AndroidFTP Apps</title>
+  <style>
+    :root {
+      --bg: #080d1a;
+      --card: rgba(15, 23, 42, 0.8);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hover: rgba(34, 211, 238, 0.55);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22d3ee;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse 75% 45% at 15% -10%, rgba(34, 211, 238, 0.15), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 88% 0%, rgba(52, 211, 153, 0.14), transparent 55%),
+        var(--bg);
+      line-height: 1.65;
+      padding: 44px 20px 64px;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    header { margin-bottom: 36px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.3);
+      color: #67e8f9;
+    }
+    .pill.green {
+      background: rgba(52, 211, 153, 0.12);
+      border-color: rgba(52, 211, 153, 0.28);
+      color: #6ee7b7;
+    }
+    h1 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      background: linear-gradient(120deg, #f8fafc 15%, #67e8f9 55%, #6ee7b7 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 10px;
+    }
+    .subtitle { color: var(--muted); font-size: 15px; max-width: 700px; }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 34px 0 16px;
+    }
+    .section-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 22px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: inherit;
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+      box-shadow: 0 14px 36px -12px rgba(34, 211, 238, 0.22);
+    }
+    .head { display: flex; align-items: center; gap: 12px; }
+    .icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      flex-shrink: 0;
+    }
+    .title { font-size: 18px; font-weight: 700; color: #f8fafc; }
+    .path { font-size: 12px; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .desc { font-size: 14px; color: #cbd5e1; flex: 1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: rgba(148, 163, 184, 0.12); color: #cbd5e1; }
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+    .sha { font-size: 11px; font-weight: 400; color: var(--muted); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    footer a { color: #94a3b8; text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="pills">
+        <span class="pill green">EdgeOne 国内 CDN · 全站 HTTPS</span>
+        <span class="pill">纯前端零服务器负载</span>
+      </div>
+      <h1>在线效率工具大厅</h1>
+      <p class="subtitle">
+        聚合常用纯前端绘图、Markdown 排版、提示词库与性格测评工具，每日自动同步 GitHub 上游构建并分发至中国大陆边缘节点。
+      </p>
+    </header>
+
+    <div class="section-title">本站聚合工具（同域直达）</div>
+    <section class="grid">
+      <a class="card" href="./md/">
+        <div class="head">
+          <div class="icon">✍️</div>
+          <div>
+            <div class="title">Modern MD Editor</div>
+            <div class="path">/md/ · Markdown 社交排版器</div>
+          </div>
+        </div>
+        <p class="desc">
+          高颜值 Markdown 实时编辑器与多端视口预览工具，支持一键复制带样式排版至公众号与社交平台（HTTPS 剪贴板全功能可用）。
+        </p>
+        <div class="tags">
+          <span class="tag">Markdown</span>
+          <span class="tag">公众号排版</span>
+          <span class="tag">HTTPS 剪贴板</span>
+        </div>
+        <div class="foot">
+          <span>打开编辑器 →</span>
+          <span class="sha" data-repo="mdeditor">同步中…</span>
+        </div>
+      </a>
+
+      <a class="card" href="./drawio/">
+        <div class="head">
+          <div class="icon">📐</div>
+          <div>
+            <div class="title">Draw.io（WebDAV 定制版）</div>
+            <div class="path">/drawio/ · 架构与流程图</div>
+          </div>
+        </div>
+        <p class="desc">
+          全功能离线架构图、流程图与 UML 绘制工具，已精简第三方云存储并内置 WebDAV 与本地浏览器存储入口，105 MB 图库国内 CDN 秒载。
+        </p>
+        <div class="tags">
+          <span class="tag">流程图 / UML</span>
+          <span class="tag">WebDAV</span>
+          <span class="tag">全量图库加速</span>
+        </div>
+        <div class="foot">
+          <span>开始绘图 →</span>
+          <span class="sha" data-repo="drawio">同步中…</span>
+        </div>
+      </a>
+
+      <a class="card" href="./mbti/">
+        <div class="head">
+          <div class="icon">🧭</div>
+          <div>
+            <div class="title">MBTI 性格测评</div>
+            <div class="path">/mbti/ · 16 型人格测试</div>
+          </div>
+        </div>
+        <p class="desc">
+          免费在线 MBTI 性格测评与解析工具，纯静态前端支持桌面与手机端完整作答，数据仅存本地浏览器。
+        </p>
+        <div class="tags">
+          <span class="tag">性格测评</span>
+          <span class="tag">移动端友好</span>
+          <span class="tag">本地隐私</span>
+        </div>
+        <div class="foot">
+          <span>开始测试 →</span>
+          <span class="sha" data-repo="mbti">同步中…</span>
+        </div>
+      </a>
+
+      <a class="card" href="./prompt/">
+        <div class="head">
+          <div class="icon">💡</div>
+          <div>
+            <div class="title">LLM Prompt 卡片库</div>
+            <div class="path">/prompt/ · AI 提示词管理</div>
+          </div>
+        </div>
+        <p class="desc">
+          个人常用 AI 提示词卡片库，支持关键词搜索、分类筛选、一键复制与黑白主题切换。
+        </p>
+        <div class="tags">
+          <span class="tag">Prompt 管理</span>
+          <span class="tag">一键复制</span>
+          <span class="tag">暗色主题</span>
+        </div>
+        <div class="foot">
+          <span>浏览提示词 →</span>
+          <span class="sha" data-repo="llm_prompt">同步中…</span>
+        </div>
+      </a>
+    </section>
+
+    <div class="section-title">独立站专业画板</div>
+    <section class="grid">
+      <a class="card" href="https://draw.androidftp.top/" target="_blank" rel="noopener">
+        <div class="head">
+          <div class="icon">🎨</div>
+          <div>
+            <div class="title">Excalidraw（中文 + LaTeX 版）</div>
+            <div class="path">draw.androidftp.top</div>
+          </div>
+        </div>
+        <p class="desc">
+          手绘风白板定制版，完整支持中文字体渲染与 LaTeX 数学公式，独立根域部署确保 PWA 离线缓存与字库完美加载。
+        </p>
+        <div class="tags">
+          <span class="tag">手绘白板</span>
+          <span class="tag">中文 + LaTeX</span>
+          <span class="tag">独立站</span>
+        </div>
+        <div class="foot">
+          <span>打开白板 ↗</span>
+          <span class="sha">独立部署</span>
+        </div>
+      </a>
+    </section>
+
+    <footer>
+      <span id="build-info">正在读取同步版本信息…</span>
+      <span>
+        聚合仓库：<a href="https://github.com/chenxuan520/edgeone-apps" target="_blank" rel="noopener">chenxuan520/edgeone-apps</a>
+      </span>
+    </footer>
+  </div>
+
+  <script>
+    fetch("./build-meta.json", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((meta) => {
+        if (!meta) return;
+        const repos = meta.repos || {};
+        document.querySelectorAll("[data-repo]").forEach((el) => {
+          const key = el.getAttribute("data-repo");
+          const sha = repos[key];
+          el.textContent = sha ? `rev ${sha.slice(0, 7)}` : "";
+        });
+        const info = document.getElementById("build-info");
+        if (info && meta.builtAt) {
+          const d = new Date(meta.builtAt);
+          info.textContent = `最近自动同步：${isNaN(d) ? meta.builtAt : d.toLocaleString("zh-CN", { hour12: false })}`;
+        }
+      })
+      .catch(() => {
+        const info = document.getElementById("build-info");
+        if (info) info.textContent = "EdgeOne Makers 国内效率工具站";
+      });
+  </script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/md", "destination": "/md/", "statusCode": 301 },
+    { "source": "/drawio", "destination": "/drawio/", "statusCode": 301 },
+    { "source": "/mbti", "destination": "/mbti/", "statusCode": 301 },
+    { "source": "/prompt", "destination": "/prompt/", "statusCode": 301 }
+  ],
+  "headers": [
+    {
+      "source": "/build-meta.json",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, max-age=0, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/md/assets/*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/mbti/_next/static/*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    {
+      "source": "/drawio/js/*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800" }
+      ]
+    },
+    {
+      "source": "/drawio/stencils/*",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=604800" }
+      ]
+    }
+  ],
+  "caches": [
+    { "source": "/md/assets/*", "cacheTtl": 31536000 },
+    { "source": "/drawio/js/*", "cacheTtl": 604800 },
+    { "source": "/drawio/stencils/*", "cacheTtl": 604800 }
+  ]
+}
