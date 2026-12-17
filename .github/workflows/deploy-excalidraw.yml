@@ -77,11 +77,9 @@ jobs:
 
       - name: Build Excalidraw (Chinese + LaTeX)
         working-directory: excalidraw
-        env:
-          NODE_ENV: production
         run: |
           yarn --network-timeout 600000
-          yarn build:app:docker
+          NODE_ENV=production yarn build:app:docker
 
       - name: Prepare EdgeOne package & metadata
         run: |
