@@ -117,9 +117,16 @@ jobs:
             exit 1
           fi
           edgeone validate
-          edgeone makers deploy \
-            -n apps \
-            -a chinese-mainland \
-            -e production \
-            -t "$EDGEONE_API_TOKEN" \
-            --json
+          for attempt in 1 2 3; do
+            if edgeone makers deploy \
+              -n apps \
+              -a chinese-mainland \
+              -e production \
+              -t "$EDGEONE_API_TOKEN" \
+              --json; then
+              exit 0
+            fi
+            echo "Deploy attempt ${attempt} failed; retrying in 10s..." >&2
+            sleep 10
+          done
+          exit 1
