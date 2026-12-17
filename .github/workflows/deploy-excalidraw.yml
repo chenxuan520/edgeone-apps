@@ -84,17 +84,19 @@ jobs:
       - name: Prepare EdgeOne package & metadata
         run: |
           set -euo pipefail
-          OUT="excalidraw/excalidraw-app/build"
+          rm -rf stage
+          mkdir -p stage/dist
+          cp -r excalidraw/excalidraw-app/build/. stage/dist/
           BUILT_AT="$(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-          cat > "${OUT}/build-meta.json" <<JSON
+          cat > stage/dist/build-meta.json <<JSON
           {
             "builtAt": "${BUILT_AT}",
             "repo": "${{ needs.check-updates.outputs.remote_sha }}"
           }
           JSON
-          cat > excalidraw/edgeone.json <<'JSON'
+          cat > stage/edgeone.json <<'JSON'
           {
-            "outputDirectory": "excalidraw-app/build",
+            "outputDirectory": "dist",
             "headers": [
               {
                 "source": "/build-meta.json",
@@ -121,13 +123,13 @@ jobs:
             ]
           }
           JSON
-          OVERSIZED="$(find "${OUT}" -type f -size +25M)"
+          OVERSIZED="$(find stage/dist -type f -size +25M)"
           if [ -n "${OVERSIZED}" ]; then
             echo "Error: found >25MB file:" >&2
             echo "${OVERSIZED}" >&2
             exit 1
           fi
-          du -sh "${OUT}"
+          du -sh stage/dist
 
       - name: Setup Node.js 22 for EdgeOne CLI
         uses: actions/setup-node@v4
@@ -138,7 +140,7 @@ jobs:
         run: npm install -g edgeone@latest
 
       - name: Validate & Deploy to EdgeOne Makers (China Mainland)
-        working-directory: excalidraw
+        working-directory: stage
         env:
           EDGEONE_API_TOKEN: ${{ secrets.EDGEONE_API_TOKEN }}
           EDGEONE_PAGES_API_REGION: china
@@ -149,9 +151,16 @@ jobs:
             exit 1
           fi
           edgeone validate
-          edgeone makers deploy \
-            -n excalidraw \
-            -a chinese-mainland \
-            -e production \
-            -t "$EDGEONE_API_TOKEN" \
-            --json
+          for attempt in 1 2 3; do
+            if edgeone makers deploy \
+              -n excalidraw \
+              -a chinese-mainland \
+              -e production \
+              -t "$EDGEONE_API_TOKEN" \
+              --json; then
+              exit 0
+            fi
+            echo "Deploy attempt ${attempt} failed; retrying in 10s..." >&2
+            sleep 10
+          done
+          exit 1
