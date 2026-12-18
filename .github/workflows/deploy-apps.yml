@@ -36,11 +36,25 @@ jobs:
           EVENT="${{ github.event_name }}"
           FORCE="${{ inputs.force }}"
 
-          MD_REMOTE="$(git ls-remote https://github.com/chenxuan520/mdeditor.git HEAD | awk '{print $1}')"
-          DRAWIO_REMOTE="$(git ls-remote https://github.com/chenxuan520/drawio.git HEAD | awk '{print $1}')"
-          MBTI_REMOTE="$(git ls-remote https://github.com/chenxuan520/mbti.git HEAD | awk '{print $1}')"
-          PROMPT_REMOTE="$(git ls-remote https://github.com/chenxuan520/llm_prompt.git HEAD | awk '{print $1}')"
-          KITMIND_REMOTE="$(git ls-remote https://gitee.com/chenxuan520/kitmind.git HEAD | awk '{print $1}')"
+          retry_ls_remote() {
+            local url="$1"
+            for i in 1 2 3; do
+              local out
+              if out="$(git ls-remote "${url}" HEAD 2>/dev/null | awk '{print $1}')" && [ -n "${out}" ]; then
+                echo "${out}"
+                return 0
+              fi
+              echo "git ls-remote ${url} attempt ${i} failed; retrying in 5s..." >&2
+              sleep 5
+            done
+            return 1
+          }
+
+          MD_REMOTE="$(retry_ls_remote https://github.com/chenxuan520/mdeditor.git)"
+          DRAWIO_REMOTE="$(retry_ls_remote https://github.com/chenxuan520/drawio.git)"
+          MBTI_REMOTE="$(retry_ls_remote https://github.com/chenxuan520/mbti.git)"
+          PROMPT_REMOTE="$(retry_ls_remote https://github.com/chenxuan520/llm_prompt.git)"
+          KITMIND_REMOTE="$(retry_ls_remote https://gitee.com/chenxuan520/kitmind.git)"
 
           echo "Upstream HEAD SHAs:"
           echo "  mdeditor:   ${MD_REMOTE}"
@@ -104,7 +118,15 @@ jobs:
         run: bash scripts/build.sh
 
       - name: Install EdgeOne CLI
-        run: npm install -g edgeone@latest
+        run: |
+          for i in 1 2 3; do
+            if npm install -g edgeone@latest; then
+              exit 0
+            fi
+            echo "Install EdgeOne CLI attempt ${i}/3 failed; retrying in 10s..." >&2
+            sleep 10
+          done
+          exit 1
 
       - name: Validate & Deploy to EdgeOne Makers (China Mainland)
         env:
@@ -117,7 +139,9 @@ jobs:
             exit 1
           fi
           edgeone validate
-          for attempt in 1 2 3; do
+          max=5
+          for attempt in $(seq 1 "$max"); do
+            echo "Deploying to EdgeOne Makers (attempt ${attempt}/${max})..."
             if edgeone makers deploy \
               -n apps \
               -a chinese-mainland \
@@ -126,7 +150,11 @@ jobs:
               --json; then
               exit 0
             fi
-            echo "Deploy attempt ${attempt} failed; retrying in 10s..." >&2
-            sleep 10
+            if [ "$attempt" -ge "$max" ]; then
+              echo "::error::EdgeOne Makers deployment failed after ${max} attempts."
+              exit 1
+            fi
+            wait_sec=$((attempt * 15))
+            echo "Deploy attempt ${attempt}/${max} failed; retrying in ${wait_sec}s..." >&2
+            sleep "$wait_sec"
           done
-          exit 1

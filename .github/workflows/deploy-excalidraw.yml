@@ -37,7 +37,18 @@ jobs:
           EVENT="${{ github.event_name }}"
           FORCE="${{ inputs.force }}"
 
-          REMOTE_SHA="$(git ls-remote https://github.com/chenxuan520/excalidraw.git HEAD | awk '{print $1}')"
+          REMOTE_SHA=""
+          for i in 1 2 3; do
+            if REMOTE_SHA="$(git ls-remote https://github.com/chenxuan520/excalidraw.git HEAD 2>/dev/null | awk '{print $1}')" && [ -n "${REMOTE_SHA}" ]; then
+              break
+            fi
+            echo "git ls-remote excalidraw attempt ${i}/3 failed; retrying in 5s..." >&2
+            sleep 5
+          done
+          if [ -z "${REMOTE_SHA}" ]; then
+            echo "::error::Failed to fetch excalidraw HEAD SHA after 3 attempts"
+            exit 1
+          fi
           echo "remote_sha=${REMOTE_SHA}" >> "$GITHUB_OUTPUT"
           echo "Upstream excalidraw HEAD: ${REMOTE_SHA}"
 
@@ -137,7 +148,15 @@ jobs:
           node-version: "22"
 
       - name: Install EdgeOne CLI
-        run: npm install -g edgeone@latest
+        run: |
+          for i in 1 2 3; do
+            if npm install -g edgeone@latest; then
+              exit 0
+            fi
+            echo "Install EdgeOne CLI attempt ${i}/3 failed; retrying in 10s..." >&2
+            sleep 10
+          done
+          exit 1
 
       - name: Validate & Deploy to EdgeOne Makers (China Mainland)
         working-directory: stage
@@ -151,7 +170,9 @@ jobs:
             exit 1
           fi
           edgeone validate
-          for attempt in 1 2 3; do
+          max=5
+          for attempt in $(seq 1 "$max"); do
+            echo "Deploying to EdgeOne Makers (attempt ${attempt}/${max})..."
             if edgeone makers deploy \
               -n excalidraw \
               -a chinese-mainland \
@@ -160,7 +181,11 @@ jobs:
               --json; then
               exit 0
             fi
-            echo "Deploy attempt ${attempt} failed; retrying in 10s..." >&2
-            sleep 10
+            if [ "$attempt" -ge "$max" ]; then
+              echo "::error::EdgeOne Makers deployment failed after ${max} attempts."
+              exit 1
+            fi
+            wait_sec=$((attempt * 15))
+            echo "Deploy attempt ${attempt}/${max} failed; retrying in ${wait_sec}s..." >&2
+            sleep "$wait_sec"
           done
-          exit 1
